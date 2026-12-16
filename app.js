@@ -85,7 +85,7 @@ WORK.forEach(w=>{
   if(w.tag){const g=el('span','tag'+(w.tagTop?' top':''),s);g.textContent=w.tag;g.setAttribute('aria-hidden','true')}
   if(w.kind==='me'){
     const cnt=k=>WORK.filter(x=>x.kind===k).length,m=o.me=el('div','me',s);
-    m.innerHTML=`<p>I'm a product designer studying at Otis College of Art and Design in Los Angeles. I graduate in May 2027.</p>
+    m.innerHTML=`<p>I'm a product design student at Otis College of Art and Design, graduating in May 2027.</p>
     <div class="keys" role="group" aria-label="Show"><button data-f="all">All work</button><button data-f="product">Products</button><button data-f="graphic">Graphics</button><button data-f="art">Art</button><i></i><a href="#ryan" data-go="ryan">About</a><button data-mail>Email</button></div>`;
     m.addEventListener('click',e=>{const b=e.target.closest('[data-f]'),a=e.target.closest('[data-go]'),c=e.target.closest('[data-mail]');if(c)copyMail(c,'Email');if(b){filter=b.dataset.f;delete trees[mode+filter];board.scrollTo({top:0});layout()}if(a){e.preventDefault();go('ryan')}})}
 });
