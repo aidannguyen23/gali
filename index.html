@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ryan Gali portfolio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://ryangali.netlify.app/">
+<meta property="og:title" content="Ryan Gali, product designer">
+<meta property="og:description" content="Lighting, furniture, a skateboard, desk gear, a speaker, logos, posters and art.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ryangali.netlify.app/">
+<meta property="og:image" content="https://ryangali.netlify.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Ryan Gali, product designer. Lighting, furniture, a skateboard, desk gear, a speaker, logos, posters and art.">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:block}
+@font-face{font-family:Barlow;src:url(fonts/barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--t:640ms;--e:cubic-bezier(.3,.9,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#fff;color:#000;font:500 17px/1.4 Barlow,"DIN Alternate","Arial Narrow",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;border-radius:0}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
+img{display:block;max-width:none}
+:focus-visible{outline:4px solid #000;outline-offset:-8px;box-shadow:inset 0 0 0 4px #fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#board{position:relative;width:100%;height:100%;overflow:hidden auto}
+.isopen #board{overflow:hidden}
+#sheet{position:relative;width:100%;min-height:100%;overflow:clip}
+.slab{position:absolute;color:var(--ink)}
+.slab,.ln{transition:var(--t) var(--e)}
+.slab{transition-property:left,top,width,height}
+.clip{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);transition:opacity 300ms}
+.word{position:absolute;inset:0;pointer-events:none}
+.ln{position:absolute;left:0;top:0;white-space:pre;font-family:Anybody,"Arial Black",Impact,sans-serif;font-weight:900;line-height:1;transform-origin:0 0;transition-property:transform,font-size,font-stretch,letter-spacing;font-kerning:none}
+.cut{position:absolute;z-index:3;pointer-events:none;object-fit:contain;transition:opacity 260ms,transform 420ms var(--e)}
+.face{position:absolute;inset:0;z-index:5;width:100%;height:100%}
+.tag{position:absolute;left:0;bottom:0;z-index:4;background:#fff;color:#000;font-weight:700;font-size:clamp(15px,1.1vw,21px);line-height:1.15;padding:.5em .75em .56em;max-width:100%;pointer-events:none;transition:opacity 200ms}
+.tag.top{bottom:auto;top:0}
+.slab .photo+.word+.photo{filter:brightness(1.14)}
+.slab:has(.face:hover) .cut{transform:scale(1.05) rotate(var(--hr,-1.5deg))}
+.slab:has(.face:hover) .tag{background:#000;color:#fff}
+.mini .cut,.mini .tag,.open .cut,.open .tag,.mini .photo.dim{opacity:0}
+.open{z-index:10}
+.open .face{display:none}
+.still *,.still{transition:none!important}
+
+/* name slab */
+.me{position:absolute;left:0;bottom:0;z-index:6;padding:0 20px 18px;transition:opacity 200ms;pointer-events:none}
+.me>*{pointer-events:auto}
+.me p{font-size:clamp(17px,1.45vw,23px);line-height:1.22;font-weight:700;max-width:26em;text-wrap:balance}
+.keys{display:flex;flex-wrap:wrap;margin:10px 0 0 -11px;font-weight:700}
+.keys button,.keys a{min-height:44px;padding:0 11px;display:flex;align-items:center;font-size:17px}
+.keys button{position:relative}
+.keys button[aria-pressed=true]::after{content:"";position:absolute;inset:-7px -7px -8px -5px;background:url(cut/ink-circle.webp) center/100% 100%;pointer-events:none}
+.keys button:hover,.keys a:hover{background:#FF4B12;color:#000}
+.mini .me,.open .me{opacity:0;visibility:hidden}
+
+/* seams */
+.seam{position:absolute;z-index:8;touch-action:none}
+.seam.v{width:14px;margin-left:-7px;cursor:col-resize}
+.seam.h{height:14px;margin-top:-7px;cursor:row-resize}
+.seam::after{content:"";position:absolute;background:#fff;mix-blend-mode:difference;opacity:0}
+.seam.v::after{inset:0 4px}.seam.h::after{inset:4px 0}
+.seam:hover::after,.seam.on::after{opacity:1}
+.isopen .seam{display:none}
+@media(pointer:coarse){.seam{display:none}}
+
+/* project stage */
+.stage{position:absolute;inset:0;z-index:6;overflow:hidden auto;overscroll-behavior:contain;animation:in 360ms 300ms both}
+@keyframes in{from{opacity:0}}
+.still .stage{animation:none}
+.tile{position:absolute;overflow:hidden;background:var(--tb,#fff);color:#000}
+button.tile{cursor:zoom-in;display:block}
+.tile img{width:100%;height:100%;object-fit:cover}
+button.tile:focus-visible{outline:0;box-shadow:none}
+button.tile:focus-visible::after{content:"";position:absolute;inset:0;border:4px solid #fff;box-shadow:inset 0 0 0 4px #000}
+.tile.fit img{object-fit:contain}
+.side img{position:absolute;top:var(--a);left:var(--l);width:calc(100% - var(--l) - var(--r));height:calc(100% - var(--a) - var(--b));object-fit:contain}
+.tile .cap{position:absolute;left:0;bottom:0;background:#fff;color:#000;font-weight:700;font-size:clamp(14px,.95vw,18px);line-height:1.15;padding:.36em .6em .43em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.tile:hover .cap{background:#000;color:#fff}
+.tx{background:var(--tb2,#fff);color:var(--ti2,#000);padding:clamp(14px,1.6vw,26px);overflow:auto;font-size:17px}
+.tx p+p,.tx p+dl,.tx dl+p{margin-top:.7em}
+.tx .lead{font-size:1.28em;line-height:1.24;font-weight:700;text-wrap:pretty}
+.tx dt{font-weight:700}
+.tx dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2em .9em}
+#x{position:fixed;left:0;top:0;z-index:9;background:#000;color:#fff;font-weight:700;height:48px;padding:0 14px;font-size:17px;display:none}
+.isopen #x{display:block}
+#x:hover{background:#FF4B12;color:#000}
+
+/* picture viewer */
+#view{position:fixed;inset:0;z-index:40;background:#fff;display:none;grid-template-rows:minmax(0,1fr) auto}
+#view.on{display:grid}
+#view .pic{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-height:0;overflow:hidden}
+#view img{max-width:min(100%,var(--mw));max-height:min(100%,var(--mh));width:100%;height:100%;object-fit:contain}
+#view .bar{display:flex;align-items:stretch;background:#000;color:#fff;font-weight:700}
+#view .bar p{flex:1;padding:12px 18px;align-self:center;line-height:1.2}
+#view .bar button{min-height:52px;padding:0 18px}
+#view .bar button:hover{background:#FF4B12;color:#000}
+
+.long{overflow:auto hidden}.long img{width:auto!important}.long .cap{position:sticky!important;display:block;width:max-content;margin-top:-26px}
+/* about */
+.about h3{font-family:Anybody,sans-serif;font-weight:900;font-stretch:100%;font-size:22px;line-height:1;margin:0 0 10px}
+.about li+li{margin-top:.55em}
+@media(max-height:740px) and (min-width:900px){.about .tile:not(.bleed){padding:12px 16px}.about h3{font-size:19px;margin-bottom:6px}.about li+li{margin-top:.35em}.about .tile{line-height:1.27}}
+.about b{font-weight:700}
+.about .tile{padding:clamp(14px,1.5vw,24px);overflow:auto;font-size:16px;line-height:1.35}
+.about .mail{font-family:Anybody,sans-serif;font-weight:900;font-stretch:70%;font-size:clamp(22px,2.4vw,38px);line-height:1.05;overflow-wrap:anywhere;display:block;text-decoration:none}
+.about .mail:hover{text-decoration:underline}
+.about .tile.bleed{padding:0}
+
+/* small screens */
+#nav{display:none}
+.small #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#000;color:#fff;font-weight:700;grid-template-columns:1fr auto auto}
+.small.isopen #nav{display:grid}
+#nav button{min-height:52px;padding:0 18px}
+.intro .me{opacity:0}
+.phone .me p{font-size:19px}.phone .keys{margin-left:-10px}.phone .keys i{flex-basis:100%}.phone .keys button,.phone .keys a{padding:0 10px;font-size:16px}
+.small #x{display:none}
+.small .stage{padding-bottom:52px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="board" aria-label="Ryan Gali, all work"><h1 class="vh">Ryan Gali, product designer</h1><button id="x">Back to all</button><div id="sheet"></div></main>
+<nav id="nav" aria-label="Projects"><button id="nb">All work</button><button id="np">Previous</button><button id="nn">Next</button></nav>
+<div id="view" role="dialog" aria-modal="true" aria-label="Picture"><div class="pic"><img alt=""></div><div class="bar"><p aria-live="polite"></p><button id="vp">Previous</button><button id="vn">Next</button><button id="vx">Close</button></div></div>
+<noscript><p style="padding:24px">I'm Ryan Gali, a product designer. Email me at ryan05gali@gmail.com or find me at linkedin.com/in/ryangali. Turn on JavaScript to see the work.</p></noscript>
+<script src="sizes.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
